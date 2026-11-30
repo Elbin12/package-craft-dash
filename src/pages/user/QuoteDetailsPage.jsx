@@ -691,6 +691,27 @@ const QuoteDetailsPage = () => {
                                     ${formatPrice(selection.package_quotes?.find(pkg => pkg.is_selected).effective_total_price)}
                                   </Typography>
 
+                                  {(() => {
+                                    const selectedQuote = selection.package_quotes?.find(pkg => pkg.is_selected)
+                                    if (selectedQuote?.recurring_price_min == null || selectedQuote?.recurring_price_max == null) return null
+                                    return (
+                                      <Box sx={{ mb: 2, p: 1.5, borderRadius: 1.5, bgcolor: "#f3faf3", border: "1px dashed #42bd3f" }}>
+                                        <Typography variant="body2" fontWeight={600} sx={{ color: "#023c8f" }}>
+                                          Recurring price range
+                                        </Typography>
+                                        <Typography fontWeight={700} sx={{ color: "#42bd3f" }}>
+                                          ${formatPrice(selectedQuote.recurring_price_min)} – ${formatPrice(selectedQuote.recurring_price_max)}
+                                          <Typography component="span" variant="body2" sx={{ color: "text.secondary", fontWeight: 400, ml: 0.5 }}>
+                                            plus tax
+                                          </Typography>
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mt: 0.5 }}>
+                                          Price range depends on selected package and frequency.
+                                        </Typography>
+                                      </Box>
+                                    )
+                                  })()}
+
                                   {/* Features List */}
                                   <Box
                                     sx={{ 

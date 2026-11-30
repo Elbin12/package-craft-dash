@@ -1093,6 +1093,31 @@ export const CheckoutSummary = ({
                                       </Box>
                                     ))}
                                   </Box>
+                                  {packageQuote.recurring_price_min != null && packageQuote.recurring_price_max != null && (
+                                    <Box
+                                      textAlign="left"
+                                      sx={{
+                                        mb: 2,
+                                        p: 1.5,
+                                        borderRadius: 1.5,
+                                        bgcolor: "#f3faf3",
+                                        border: "1px dashed #42bd3f",
+                                      }}
+                                    >
+                                      <Typography variant="body2" fontWeight={600} sx={{ color: "#023c8f" }}>
+                                        Recurring price range
+                                      </Typography>
+                                      <Typography fontWeight={700} sx={{ color: "#42bd3f", fontSize: { xs: "1rem", sm: "1.1rem" } }}>
+                                        ${formatPrice(packageQuote.recurring_price_min)} – ${formatPrice(packageQuote.recurring_price_max)}
+                                        <Typography component="span" variant="body2" sx={{ color: "text.secondary", fontWeight: 400, ml: 0.5 }}>
+                                          plus tax
+                                        </Typography>
+                                      </Typography>
+                                      <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mt: 0.5 }}>
+                                        Price range depends on selected package and frequency.
+                                      </Typography>
+                                    </Box>
+                                  )}
                                   <Button
                                     fullWidth
                                     variant={selectedPackages[selection.id] === packageQuote.id ? "contained" : "outlined"}

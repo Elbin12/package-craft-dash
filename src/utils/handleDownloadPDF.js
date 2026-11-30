@@ -336,6 +336,25 @@ yPosition = 20;
           pdf.text(packageInfo.package_name, margin, yPosition);
           yPosition += 15;
 
+          // Recurring price range (display only)
+          if (packageInfo.recurring_price_min != null && packageInfo.recurring_price_max != null) {
+            checkPageBreak(20);
+            pdf.setFontSize(10);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setTextColor(...primaryBlue);
+            pdf.text(
+              `Recurring price range: ${formatPrice(packageInfo.recurring_price_min)} - ${formatPrice(packageInfo.recurring_price_max)} plus tax`,
+              margin,
+              yPosition
+            );
+            yPosition += 6;
+            pdf.setFontSize(8);
+            pdf.setFont('helvetica', 'normal');
+            pdf.setTextColor(...mediumGray);
+            pdf.text('Price range depends on selected package and frequency.', margin, yPosition);
+            yPosition += 12;
+          }
+
           // Features in professional two-column layout
           if (packageInfo.included_features_details?.length > 0 || packageInfo.excluded_features_details?.length > 0) {
             const featureLeftCol = margin;

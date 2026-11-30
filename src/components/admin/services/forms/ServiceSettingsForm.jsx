@@ -14,6 +14,7 @@ import {
   Grid,
   InputAdornment,
   Alert,
+  MenuItem,
 } from "@mui/material"
 import { Add as AddIcon, Delete as DeleteIcon, Save as SaveIcon, Close as CloseIcon } from "@mui/icons-material"
 import { useGetOptionQuestionsQuery } from "../../../../store/api/questionsApi"
@@ -171,6 +172,46 @@ const ServiceSettingsForm = ({ data, onUpdate }) => {
   const handleChange = (field) => (event) => {
     const value = event.target.type === "checkbox" ? event.target.checked : event.target.value
     onUpdate({ settings: { ...data.settings, [field]: value } })
+  }
+
+  // ---- Recurring price range ----
+  const RECURRING_SUPPORTED_TYPES = ["yes_no", "conditional", "describe"]
+  const recurringQuestions = useMemo(() => {
+    const flat = []
+    const walk = (questions = [], depth = 0) => {
+      questions.forEach((q) => {
+        if (RECURRING_SUPPORTED_TYPES.includes(q.question_type)) flat.push({ ...q, depth })
+        walk(q.child_questions, depth + 1)
+      })
+    }
+    walk(data?.questions)
+    return flat
+  }, [data?.questions])
+
+  const recurringOverrides = data?.settings?.recurring_answer_overrides || {}
+
+  const updateRecurringSetting = (field, value) => {
+    onUpdate({ settings: { ...data.settings, [field]: value } })
+  }
+
+  const recurringOverrideValue = (questionId) => {
+    const override = recurringOverrides[questionId]
+    if (!override) return ""
+    if (typeof override.yes_no_answer === "boolean") return override.yes_no_answer ? "yes" : "no"
+    return override.option_id || ""
+  }
+
+  const handleRecurringOverrideChange = (question) => (event) => {
+    const value = event.target.value
+    const next = { ...recurringOverrides }
+    if (!value) {
+      delete next[question.id]
+    } else if (question.question_type === "describe") {
+      next[question.id] = { option_id: value }
+    } else {
+      next[question.id] = { yes_no_answer: value === "yes" }
+    }
+    updateRecurringSetting("recurring_answer_overrides", next)
   }
 
   const handleDiscountToggle = (questionId, type) => (event) => {
@@ -667,6 +708,87 @@ const ServiceSettingsForm = ({ data, onUpdate }) => {
               </Grid>
             ))}
           </Grid>
+        )}
+      </Box>
+
+      <Box mt={3}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={data?.settings?.show_recurring_price_range || false}
+              onChange={(e) => updateRecurringSetting("show_recurring_price_range", e.target.checked)}
+            />
+          }
+          label="Show Recurring Price Range on quotes"
+        />
+
+        {data?.settings?.show_recurring_price_range && (
+          <Box mt={2} display="flex" flexDirection="column" gap={2}>
+            <Typography variant="body2" color="text.secondary">
+              The recurring price is the package price recalculated with the answers chosen below
+              (all other answers stay as the customer gave them). Add-ons and coupons are not included.
+              The range shown is that price minus the two discounts.
+            </Typography>
+
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  label="Low end discount"
+                  type="number"
+                  size="small"
+                  value={data?.settings?.recurring_min_discount_percent ?? 40}
+                  onChange={(e) => updateRecurringSetting("recurring_min_discount_percent", e.target.value)}
+                  InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+                  inputProps={{ min: 0, max: 100 }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  label="High end discount"
+                  type="number"
+                  size="small"
+                  value={data?.settings?.recurring_max_discount_percent ?? 10}
+                  onChange={(e) => updateRecurringSetting("recurring_max_discount_percent", e.target.value)}
+                  InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+                  inputProps={{ min: 0, max: 100 }}
+                  fullWidth
+                />
+              </Grid>
+            </Grid>
+
+            <Typography variant="subtitle1">Override answers for the recurring price</Typography>
+            {recurringQuestions.length === 0 ? (
+              <Alert severity="info">No Yes/No or Describe questions in this service.</Alert>
+            ) : (
+              recurringQuestions.map((question) => (
+                <Box key={question.id} sx={{ pl: question.depth * 3 }}>
+                  <TextField
+                    select
+                    size="small"
+                    fullWidth
+                    label={question.question_text}
+                    value={recurringOverrideValue(question.id)}
+                    onChange={handleRecurringOverrideChange(question)}
+                    SelectProps={{ displayEmpty: true }}
+                    InputLabelProps={{ shrink: true }}
+                  >
+                    <MenuItem value="">Keep customer's answer</MenuItem>
+                    {question.question_type === "describe"
+                      ? (question.options || []).map((option) => (
+                          <MenuItem key={option.id} value={option.id}>
+                            Override: {option.option_text}
+                          </MenuItem>
+                        ))
+                      : [
+                          <MenuItem key="yes" value="yes">Override: Yes</MenuItem>,
+                          <MenuItem key="no" value="no">Override: No</MenuItem>,
+                        ]}
+                  </TextField>
+                </Box>
+              ))
+            )}
+          </Box>
         )}
       </Box>
 

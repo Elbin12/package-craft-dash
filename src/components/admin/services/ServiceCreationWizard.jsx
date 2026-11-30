@@ -276,7 +276,11 @@ export const ServiceCreationWizard = ({
             apply_area_minimum: serviceData.settings.apply_area_minimum || false,
             apply_house_size_minimum: serviceData.settings.apply_house_size_minimum || false,
             apply_trip_charge_to_bid: serviceData.settings.apply_trip_charge_to_bid || false,
-            enable_dollar_minimum: serviceData.settings.enable_dollar_minimum || false
+            enable_dollar_minimum: serviceData.settings.enable_dollar_minimum || false,
+            show_recurring_price_range: serviceData.settings.show_recurring_price_range || false,
+            recurring_min_discount_percent: [null, undefined, ''].includes(serviceData.settings.recurring_min_discount_percent) ? 40 : serviceData.settings.recurring_min_discount_percent,
+            recurring_max_discount_percent: [null, undefined, ''].includes(serviceData.settings.recurring_max_discount_percent) ? 10 : serviceData.settings.recurring_max_discount_percent,
+            recurring_answer_overrides: serviceData.settings.recurring_answer_overrides || {},
           }).unwrap();
 
           onComplete(serviceData);

@@ -1191,7 +1191,7 @@ export function QuoteDetailsModal({ open, onClose, data, isLoading = false, onEd
                                 </Box>
                                 
                                 <Box sx={{ display: "flex", gap: 1 }}>
-                                  {(data.status === 'submitted' || data.status === "approved") && (
+                                  {(data.status === 'submitted' || data.status === 'packages_selected' || data.status === "approved") && (
                                     <>
                                       <Button
                                         variant="outlined"

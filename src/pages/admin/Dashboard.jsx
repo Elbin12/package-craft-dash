@@ -24,7 +24,20 @@ import { transformSubmissionData } from '../../utils/transformSubmissionData';
 import { transformQuestionAnswersToAPIFormat } from '../../utils/transformQuestionAnswersToAPIFormat';
 import { set } from 'date-fns';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Snackbar, Alert, Tooltip as MuiTooltip } from '@mui/material';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, CalendarCheck } from 'lucide-react';
+
+// Format a GHL booking time in the calendar's timezone when known, else the browser's.
+const formatBookingTime = (iso, timeZone) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const opts = { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+  try {
+    return d.toLocaleString(undefined, timeZone ? { ...opts, timeZone } : opts);
+  } catch {
+    return d.toLocaleString(undefined, opts);
+  }
+};
 import { QuoteDetailsModal } from './QuoteDetailsModal';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
@@ -63,6 +76,7 @@ const Dashboard = () => {
   const [page, setPage] = useState(1);
 
   const [status, setStatus] = useState('');
+  const [booked, setBooked] = useState('');
   const [search, setSearch] = useState('');
   const [pageSize, setPageSize] = useState(10);
 
@@ -122,6 +136,7 @@ const Dashboard = () => {
     page,
     pageSize,
     status,
+    booked,
     search:debouncedSearchTerm,
   });
 
@@ -587,6 +602,25 @@ const Dashboard = () => {
               <option value="submitted">Submitted</option>
             </select>
 
+            <select
+              value={booked}
+              onChange={(e) => {
+                setBooked(e.target.value);
+                setPage(1);
+              }}
+              style={{
+                padding: '8px 12px',
+                border: '1px solid #d1d5db',
+                borderRadius: '6px',
+                fontSize: '13px',
+                fontFamily: 'inherit',
+              }}
+            >
+              <option value="">All Bookings</option>
+              <option value="true">Booked</option>
+              <option value="false">Not booked</option>
+            </select>
+
             <input
               type="text"
               placeholder="Search by name"
@@ -637,13 +671,14 @@ const Dashboard = () => {
                   <th style={{ padding: '12px 0', textAlign: 'left', fontWeight: 600, color: '#6b7280', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
                   <th style={{ padding: '12px 0', textAlign: 'left', fontWeight: 600, color: '#6b7280', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Amount</th>
                   <th style={{ padding: '12px 0', textAlign: 'left', fontWeight: 600, color: '#6b7280', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date</th>
+                  <th style={{ padding: '12px 0', textAlign: 'left', fontWeight: 600, color: '#6b7280', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Booking</th>
                   <th style={{ padding: '12px 0', textAlign: 'left', fontWeight: 600, color: '#6b7280', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {submissions.results?.length === 0 ? (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', padding: '40px 0', color: '#6b7280', fontSize: '14px' }}>
+                    <td colSpan={9} style={{ textAlign: 'center', padding: '40px 0', color: '#6b7280', fontSize: '14px' }}>
                       No submissions found.
                     </td>
                   </tr>
@@ -731,6 +766,53 @@ const Dashboard = () => {
                     </td>
                     <td style={{ padding: '12px 0', color: '#6b7280', fontSize: '12px' }}>
                       {new Date(sub.created_at).toLocaleDateString()}
+                    </td>
+                    <td style={{ padding: '12px 8px 12px 0' }}>
+                      {sub.is_booked ? (
+                        <MuiTooltip
+                          title={
+                            sub.booked_at
+                              ? `Booked via calendar on ${formatBookingTime(sub.booked_at)}`
+                              : 'Booked via calendar'
+                          }
+                          placement="top"
+                          arrow
+                        >
+                          <div style={{ cursor: 'help' }}>
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '3px 8px',
+                              borderRadius: '4px',
+                              backgroundColor: '#dcfce7',
+                              color: '#166534',
+                              fontSize: '11px',
+                              fontWeight: 600,
+                            }}>
+                              <CalendarCheck size={12} />
+                              Booked
+                            </span>
+                            {sub.booking_start_at && (
+                              <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '3px', whiteSpace: 'nowrap' }}>
+                                {formatBookingTime(sub.booking_start_at, sub.booking_timezone)}
+                              </div>
+                            )}
+                          </div>
+                        </MuiTooltip>
+                      ) : (
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '3px 8px',
+                          borderRadius: '4px',
+                          backgroundColor: '#f3f4f6',
+                          color: '#6b7280',
+                          fontSize: '11px',
+                          fontWeight: 500,
+                        }}>
+                          Not booked
+                        </span>
+                      )}
                     </td>
                     <td style={{ padding: '12px 0' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>

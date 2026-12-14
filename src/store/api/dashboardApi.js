@@ -23,7 +23,7 @@ export const dashboardApi = createApi({
       providesTags: ['Dashboard'],
     }),
     getSubmissions: builder.query({
-      query: ({ startDate, endDate, page = 1, pageSize = 10, status, search } = {}) => {
+      query: ({ startDate, endDate, page = 1, pageSize = 10, status, search, booked } = {}) => {
         const params = new URLSearchParams();
         if (startDate) params.append('start_date', startDate);
         if (endDate) params.append('end_date', endDate);
@@ -31,6 +31,7 @@ export const dashboardApi = createApi({
         if (pageSize) params.append('page_size', pageSize);
         if (status) params.append('status', status);
         if (search) params.append('search', search);
+        if (booked) params.append('booked', booked);
         
         return {
           url: `dashboard/submissions/`,
